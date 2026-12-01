@@ -1,5 +1,9 @@
 import type { IActivityHandler } from "@vertigis/workflow/IActivityHandler";
-import { FmeService, fmeApiRequest, toPublishedParameters } from "../FmeService";
+import {
+    FmeService,
+    fmeApiRequest,
+    toPublishedParameters,
+} from "../FmeService";
 
 /** An interface that defines the inputs of the activity. */
 export interface RunFmeJobInputs {
@@ -28,6 +32,16 @@ export interface RunFmeJobInputs {
     parameters: {
         [key: string]: any;
     };
+
+    /**
+     * @description The maximum time to wait for the job to finish, in milliseconds. Defaults to 3600000 (one hour).
+     */
+    timeout?: number;
+
+    /**
+     * @description The long-poll interval in seconds. Defaults to 45.
+     */
+    longPollInterval?: number;
 }
 
 /** An interface that defines the outputs of the activity. */
@@ -57,7 +71,14 @@ export interface RunFmeJobOutputs {
  */
 export class RunFmeJob implements IActivityHandler {
     async execute(inputs: RunFmeJobInputs): Promise<RunFmeJobOutputs> {
-        const { repository, parameters, service, workspace } = inputs;
+        const {
+            repository,
+            parameters,
+            service,
+            workspace,
+            timeout = 3600000,
+            longPollInterval = 45,
+        } = inputs;
         if (!service) {
             throw new Error("service is required");
         }
@@ -78,13 +99,22 @@ export class RunFmeJob implements IActivityHandler {
             }),
         });
 
-        // Long poll until the job finishes. The server returns early (with
-        // only the job ID, or an unfinished status) when the poll times out.
+        const startedAt = Date.now();
+        // Long poll until the job finishes or the timeout expires.
         for (;;) {
+            if (Date.now() - startedAt >= timeout) {
+                throw new Error(
+                    `Timed out waiting for FME job ${id} after ${timeout} ms`
+                );
+            }
             const result = await fmeApiRequest<RunFmeJobOutputs["result"]>(
                 service,
                 `/jobs/${encodeURIComponent(id)}/result`,
-                { query: "longPoll=true" }
+                {
+                    query: `longPoll=true&longPollInterval=${encodeURIComponent(
+                        String(longPollInterval)
+                    )}`,
+                }
             );
             if (
                 result.status &&

@@ -13,9 +13,19 @@ The FME activities are designed to work with VertiGIS Studio Workflow versions `
 
 ### FME Versions
 
-All activities except `Get FME Info` use version 4 of the [FME Flow REST API](https://docs.safe.com/fme/html/fmeapiv4/docs/index.html). Version 3 is no longer supported by the other activities.
+All activities use version 4 of the [FME Flow REST API](https://docs.safe.com/fme/html/fmeapiv4/docs/index.html), including `Get FME Info` through the `/fmeinfo` service. Use an FME Flow release that provides the REST API V4 `/fmeapiv4` and `/fmeinfo` endpoints.
 
-The `Get FME Info` activity still uses the V3 info endpoint, since V4 has no equivalent.
+## Upgrading from 4.x
+
+Version 5 of this activity pack migrates from FME Server REST API V3 to REST API V4 and is a breaking change for existing workflows:
+
+-   Job `status` values are lowercase (`success`, `failure`, `cancelled`) instead of V3 values such as `SUCCESS` and `FME_FAILURE`.
+-   Run FME Job output fields changed from `numFeaturesOutput` and `timeRequested` to `featureOutputCount` and `timeQueued`.
+-   Check FME Job Status output is flat; V3 nested `request` and `result` objects are not returned. `userName` changed to `runtimeUsername`.
+-   Get FME Workspace Parameters now returns the V4 JSON GUI parameter shape. V3 fields such as `model`, `optional`, `description`, and `listOptions` are replaced by fields including `name`, `type`, `valueType`, `prompt`, `required`, `defaultValue`, `visibility`, and `choiceSettings`.
+-   Use FME Service no longer accepts V3 paths such as `transformations/...`; use V4 paths relative to `/fmeapiv4`.
+-   `FmeService` no longer exposes a `server` property.
+-   Blank workflow parameter values are omitted so that FME applies the workspace default.
 
 ## Usage
 

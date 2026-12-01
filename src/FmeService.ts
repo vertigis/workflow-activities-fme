@@ -54,6 +54,7 @@ export async function fmeRequest<T = any>(
         method: method || "GET",
         headers,
         body,
+        cache: "no-store",
     });
 
     const text = await response.text();
@@ -101,14 +102,14 @@ export function fmeApiRequest<T = any>(
  * Converts workflow parameters to the V4 `publishedParameters` object,
  * skipping empty values.
  */
-export function toPublishedParameters(parameters?: {
+export function toPublishedParameters(parameters?: { [key: string]: any }): {
     [key: string]: any;
-}): { [key: string]: any } {
+} {
     const result: { [key: string]: any } = {};
     if (parameters) {
         for (const key of Object.keys(parameters)) {
             const value = parameters[key];
-            if (value !== undefined && value !== null) {
+            if (value !== undefined && value !== null && value !== "") {
                 result[key] = value;
             }
         }

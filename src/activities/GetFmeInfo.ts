@@ -37,10 +37,10 @@ export class GetFmeInfo implements IActivityHandler {
             throw new Error("service is required");
         }
 
-        // REST API V4 has no equivalent of the V3 `info` endpoint.
+        // Use the FME Flow `/fmeinfo` service replacement for V3 `/info`.
         const result = await fmeRequest<GetFmeInfoOutputs["result"]>(
             service,
-            "/fmerest/v3/info"
+            "/fmeinfo"
         );
         return { result };
     }

@@ -29,16 +29,23 @@ export interface GetFmeWorkspaceParametersOutputs {
      * @description The workspace parameters.
      */
     result: {
-        defaultValue: any;
-        description: string;
-        listOptions?: {
-            caption: string;
-            value: string;
-        }[];
-        model: string;
         name: string;
-        optional: boolean;
         type: string;
+        valueType?: string;
+        prompt?: string;
+        required?: boolean;
+        /**
+         * Password parameters may report null even when a default is configured.
+         */
+        defaultValue?: any | null;
+        visibility?: string;
+        choiceSettings?: {
+            choices?: {
+                value: any;
+                display?: string;
+            }[];
+            choiceSet?: string;
+        };
     }[];
 }
 
