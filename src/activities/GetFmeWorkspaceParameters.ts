@@ -37,7 +37,7 @@ export interface GetFmeWorkspaceParametersOutputs {
         /**
          * Password parameters may report null even when a default is configured.
          */
-        defaultValue?: any | null;
+        defaultValue?: unknown;
         visibility?: string;
         choiceSettings?: {
             choices?: {
