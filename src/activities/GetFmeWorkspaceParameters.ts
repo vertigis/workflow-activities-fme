@@ -1,5 +1,5 @@
 import type { IActivityHandler } from "@vertigis/workflow/IActivityHandler";
-import { FmeService } from "../FmeService";
+import { FmeService, fmeApiRequest } from "../FmeService";
 
 /** An interface that defines the inputs of the activity. */
 export interface GetFmeWorkspaceParametersInputs {
@@ -29,16 +29,23 @@ export interface GetFmeWorkspaceParametersOutputs {
      * @description The workspace parameters.
      */
     result: {
-        defaultValue: any;
-        description: string;
-        listOptions?: {
-            caption: string;
-            value: string;
-        }[];
-        model: string;
         name: string;
-        optional: boolean;
         type: string;
+        valueType?: string;
+        prompt?: string;
+        required?: boolean;
+        /**
+         * Password parameters may report null even when a default is configured.
+         */
+        defaultValue?: unknown;
+        visibility?: string;
+        choiceSettings?: {
+            choices?: {
+                value: any;
+                display?: string;
+            }[];
+            choiceSet?: string;
+        };
     }[];
 }
 
@@ -64,16 +71,14 @@ export class GetFmeWorkspaceParameters implements IActivityHandler {
             throw new Error("workspace is required");
         }
 
-        return new Promise((resolve) => {
-            service.server.getWorkspaceParameters(
-                repository,
-                workspace,
-                (result) => {
-                    return resolve({
-                        result,
-                    });
-                }
-            );
-        });
+        const result = await fmeApiRequest<
+            GetFmeWorkspaceParametersOutputs["result"]
+        >(
+            service,
+            `/workspaces/${encodeURIComponent(repository)}/${encodeURIComponent(
+                workspace
+            )}/parameters`
+        );
+        return { result };
     }
 }
